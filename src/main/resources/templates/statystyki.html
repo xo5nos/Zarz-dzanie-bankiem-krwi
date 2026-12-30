@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Bank Krwi - Statystyki i Ranking Dawców</title>
+</head>
+<body>
+<header th:replace="~{fragmenty :: naglowek('Bank Krwi - Statystyki', 'statystyki')}"></header>
+
+<main>
+    <div th:replace="~{fragmenty :: komunikaty}"></div>
+
+    <section>
+        <h2>Podsumowanie ogólne</h2>
+        <table border="1" cellpadding="8" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Łącznie pobrana krew (zatwierdzona)</th>
+                    <th>Jednostki wygasające w 7 dni</th>
+                    <th>Zapotrzebowania oczekujące</th>
+                    <th>Zapotrzebowania zrealizowane</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr align="center">
+                    <td><strong th:text="${sumaMl} + ' ml'">0 ml</strong></td>
+                    <td><strong th:text="${wygasajace}">0</strong></td>
+                    <td th:text="${oczekujace}">0</td>
+                    <td th:text="${zrealizowane}">0</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <hr>
+
+    <section>
+        <h2>Dostępny stan magazynu według grup krwi</h2>
+        <table border="1" cellpadding="6" cellspacing="0">
+            <thead>
+                <tr>
+                    <th th:each="pozycja : ${stanMagazynu}" th:text="${pozycja.key.etykieta}">0 Rh-</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr align="center">
+                    <td th:each="pozycja : ${stanMagazynu}"><strong th:text="${pozycja.value}">0</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <hr>
+
+    <section>
+        <h2>Jakość partii krwi (ratio odrzuconych do zatwierdzonych)</h2>
+        <table border="1" cellpadding="8" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Zatwierdzone partie</th>
+                    <th>Odrzucone partie</th>
+                    <th>Wszystkie partie</th>
+                    <th>Ratio (odrzucone : zatwierdzone)</th>
+                    <th>Odsetek odrzuceń</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr align="center">
+                    <td><strong th:text="${jakosc.zatwierdzone}">0</strong></td>
+                    <td><strong th:text="${jakosc.odrzucone}">0</strong></td>
+                    <td th:text="${jakosc.wszystkie}">0</td>
+                    <td><strong th:text="${jakosc.stosunek} + ' : 1'">0.0 : 1</strong></td>
+                    <td th:text="${jakosc.procentOdrzuconych} + '%'">0%</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <hr>
+
+    <details th:replace="~{fragmenty :: ranking('Ranking dawców TOP 10 - Ostatnie 5 lat', ${rankingOstatnich5Lat})}"></details>
+    <br>
+    <details th:replace="~{fragmenty :: ranking('Ranking dawców TOP 10 - Ogólnie (cała historia)', ${rankingOgolny})}"></details>
+</main>
+</body>
+</html>

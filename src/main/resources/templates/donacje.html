@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Bank Krwi - Rejestracja Donacji</title>
+</head>
+<body>
+<header th:replace="~{fragmenty :: naglowek('Bank Krwi - Oddanie krwi (Donacje)', 'donacje')}"></header>
+
+<main>
+    <div th:replace="~{fragmenty :: komunikaty}"></div>
+
+    <section>
+        <form th:action="@{/donacje/zarejestruj}" method="post">
+            <fieldset>
+                <legend>Zarejestruj nowe oddanie krwi</legend>
+                <p>
+                    <label for="dawcaId">Dawca:</label><br>
+                    <select id="dawcaId" name="dawcaId" required>
+                        <option th:each="dawca : ${dawcy}" th:value="${dawca.id}"
+                                th:text="${dawca.nazwa} + ' (' + ${dawca.grupaKrwi.etykieta} + ', ost. donacja: ' + (${dawca.dataOstatniejDonacji} != null ? ${dawca.dataOstatniejDonacji} : 'brak') + ')'">
+                        </option>
+                    </select>
+                </p>
+                <p>
+                    <label for="objetoscMl">Objętość (ml):</label><br>
+                    <input type="number" id="objetoscMl" name="objetoscMl" value="450" min="100" max="600" required>
+                </p>
+                <p>
+                    <label for="placowka">Placówka:</label><br>
+                    <input type="text" id="placowka" name="placowka" value="RCKiK Katowice" required>
+                </p>
+                <p>
+                    <label>
+                        <input type="checkbox" name="badanieZaliczone" value="true" checked>
+                        Wynik badania laboratoryjnego pozytywny (utwórz jednostkę krwi w magazynie)
+                    </label>
+                </p>
+                <p>
+                    <button type="submit">Zarejestruj donację</button>
+                </p>
+            </fieldset>
+        </form>
+    </section>
+
+    <hr>
+
+    <section>
+        <h2>Historia donacji</h2>
+        <table border="1" cellpadding="6" cellspacing="0" width="100%">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Data</th>
+                    <th>Dawca</th>
+                    <th>Grupa krwi</th>
+                    <th>Objętość</th>
+                    <th>Placówka</th>
+                    <th>Badanie lab.</th>
+                    <th>Zarejestrował</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(donacje)}">
+                    <td colspan="8" align="center"><em>Brak zarejestrowanych donacji.</em></td>
+                </tr>
+                <tr th:each="donacja : ${donacje}">
+                    <td align="center" th:text="${donacja.id}"></td>
+                    <td align="center" th:text="${donacja.dataDonacji}"></td>
+                    <td>
+                        <a th:href="@{/statystyki/dawca/{id}(id=${donacja.dawca.id})}" th:text="${donacja.dawca.nazwa}"></a>
+                    </td>
+                    <td align="center" th:text="${donacja.dawca.grupaKrwi.etykieta}"></td>
+                    <td align="right" th:text="${donacja.objetoscMl} + ' ml'"></td>
+                    <td th:text="${donacja.placowka}"></td>
+                    <td align="center">
+                        <strong th:if="${donacja.badanieZaliczone}">ZATWIERDZONA</strong>
+                        <span th:unless="${donacja.badanieZaliczone}">ODRZUCONA</span>
+                    </td>
+                    <td th:text="${donacja.pracownik != null ? donacja.pracownik.nazwa : '-'}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

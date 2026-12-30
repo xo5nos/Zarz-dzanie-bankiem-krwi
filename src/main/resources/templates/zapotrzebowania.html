@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Bank Krwi - Zapotrzebowania szpitali</title>
+</head>
+<body>
+<header th:replace="~{fragmenty :: naglowek('Bank Krwi - Zapotrzebowania szpitali', 'zapotrzebowania')}"></header>
+
+<main>
+    <div th:replace="~{fragmenty :: komunikaty}"></div>
+
+    <section sec:authorize="hasAnyRole('SZPITAL','ADMIN')">
+        <details open>
+            <summary><strong>+ Złóż nowe zapotrzebowanie na krew</strong></summary>
+            <br>
+            <form method="post" th:action="@{/zapotrzebowania/zloz}">
+                <fieldset>
+                    <legend>Dane zapotrzebowania</legend>
+                    <p>
+                        <label for="grupaKrwi">Grupa krwi:</label><br>
+                        <select id="grupaKrwi" name="grupaKrwi" required>
+                            <option th:each="grupa : ${grupy}" th:value="${grupa}" th:text="${grupa.etykieta}"></option>
+                        </select>
+                    </p>
+                    <p>
+                        <label for="liczbaJednostek">Liczba jednostek:</label><br>
+                        <input type="number" id="liczbaJednostek" name="liczbaJednostek" min="1" value="1" required>
+                    </p>
+                    <p>
+                        <label for="pilnosc">Pilność:</label><br>
+                        <select id="pilnosc" name="pilnosc" required>
+                            <option th:each="pilnosc : ${pilnosci}" th:value="${pilnosc}" th:text="${pilnosc}"></option>
+                        </select>
+                    </p>
+                    <p>
+                        <button type="submit">Złóż zapotrzebowanie</button>
+                    </p>
+                </fieldset>
+            </form>
+        </details>
+        <hr>
+    </section>
+
+    <section>
+        <h2>Lista zapotrzebowań</h2>
+        <p><em>Kolejność: najpierw priorytet (KRYTYCZNA &rarr; PILNA &rarr; NORMALNA), następnie najstarsze złożone.</em></p>
+
+        <table border="1" cellpadding="6" cellspacing="0" width="100%">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Szpital</th>
+                    <th>Grupa krwi</th>
+                    <th>Liczba jednostek</th>
+                    <th>Pilność</th>
+                    <th>Status</th>
+                    <th>Data złożenia</th>
+                    <th sec:authorize="hasAnyRole('PRACOWNIK','ADMIN')">Akcje</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(zapotrzebowania)}">
+                    <td colspan="8" align="center"><em>Brak zapotrzebowań do wyświetlenia.</em></td>
+                </tr>
+                <tr th:each="zapotrzebowanie : ${zapotrzebowania}">
+                    <td align="center" th:text="${zapotrzebowanie.id}"></td>
+                    <td th:text="${zapotrzebowanie.szpital.nazwa}"></td>
+                    <td align="center"><strong th:text="${zapotrzebowanie.grupaKrwi.etykieta}"></strong></td>
+                    <td align="center" th:text="${zapotrzebowanie.liczbaJednostek}"></td>
+                    <td align="center" th:text="${zapotrzebowanie.pilnosc}"
+                        th:style="${zapotrzebowanie.pilnosc.name() != 'NORMALNA'} ? 'font-weight: bold'"></td>
+                    <td align="center" th:text="${zapotrzebowanie.status}"></td>
+                    <td align="center" th:text="${#temporals.format(zapotrzebowanie.dataZlozenia, 'yyyy-MM-dd HH:mm')}"></td>
+                    <td align="center" sec:authorize="hasAnyRole('PRACOWNIK','ADMIN')">
+                        <div th:if="${zapotrzebowanie.otwarte}">
+                            <form th:action="@{/zapotrzebowania/zrealizuj/{id}(id=${zapotrzebowanie.id})}" method="post">
+                                <button type="submit">Realizuj (FIFO)</button>
+                            </form>
+                            <form th:action="@{/zapotrzebowania/odrzuc/{id}(id=${zapotrzebowanie.id})}" method="post">
+                                <button type="submit">Odrzuć</button>
+                            </form>
+                        </div>
+                        <em th:unless="${zapotrzebowanie.otwarte}">Zamknięte</em>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

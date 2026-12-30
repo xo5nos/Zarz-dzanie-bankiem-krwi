@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Bank Krwi — Statystyki Dawcy</title>
+</head>
+<body>
+<header th:replace="~{fragmenty :: naglowek('Profil statystyczny dawcy', 'statystyki')}"></header>
+
+<main>
+    <fieldset>
+        <legend>Dane dawcy</legend>
+        <dl>
+            <dt><strong>Imię i nazwisko:</strong></dt>
+            <dd th:text="${dawca.nazwa}">Jan Nowak</dd>
+
+            <dt><strong>Grupa krwi:</strong></dt>
+            <dd th:text="${dawca.grupaKrwi.etykieta}">0 Rh-</dd>
+
+            <dt><strong>Łącznie oddana krew (zatwierdzona):</strong></dt>
+            <dd><strong th:text="${dawca.sumaMl} + ' ml'">0 ml</strong> (<span th:text="${dawca.liczbaDonacji}">0</span> donacji ogółem)</dd>
+        </dl>
+    </fieldset>
+
+    <br>
+
+    <fieldset>
+        <legend>Odznaka Honorowego Dawcy Krwi i pasek postępu</legend>
+        <p>
+            <strong>Aktualny tytuł:</strong>
+            <span th:text="${dawca.odznaka.nazwa}">Brak odznaki</span>
+        </p>
+        <p>
+            <strong>Kwalifikacja na medal:</strong>
+            <span th:if="${dawca.odznaka.name() != 'BRAK'}">TAK — dawca kwalifikuje się do odznaczenia.</span>
+            <span th:if="${dawca.odznaka.name() == 'BRAK'}">NIE — jeszcze przed pierwszym progiem medalowym.</span>
+        </p>
+
+        <p>
+            <label for="postep"><strong>Postęp do kolejnego medalu:</strong></label><br>
+            <progress id="postep" th:value="${dawca.procentPostepu}" max="100"></progress>
+            &nbsp;<strong th:text="${dawca.procentPostepu} + '%'">0%</strong>
+        </p>
+
+        <p th:if="${dawca.nastepnaOdznaka != null}">
+            Następny cel: <strong th:text="${dawca.nastepnaOdznaka.nazwa}"></strong><br>
+            Postęp objętościowy: <span th:text="${dawca.sumaMl}"></span> ml / <span th:text="${dawca.celMl}"></span> ml
+            (brakuje jeszcze <strong th:text="${dawca.brakujeMl} + ' ml'"></strong>).
+        </p>
+        <p th:if="${dawca.nastepnaOdznaka == null}">
+            <strong>Gratulacje!</strong> Osiągnięto najwyższy stopień odznaczenia.
+        </p>
+    </fieldset>
+
+    <br>
+
+    <fieldset>
+        <legend>Losy oddanych jednostek krwi</legend>
+        <table border="1" cellpadding="8" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Faktycznie użyte (wydane szpitalom)</th>
+                    <th>Wyrzucone (przeterminowane / odrzucone)</th>
+                    <th>Aktualnie w magazynie (dostępne / zarezerwowane)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr align="center">
+                    <td><strong th:text="${dawca.wydane}">0</strong></td>
+                    <td><strong th:text="${dawca.wyrzucone}">0</strong></td>
+                    <td><strong th:text="${dawca.wMagazynie}">0</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    </fieldset>
+</main>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Bank Krwi — Magazyn Jednostek</title>
+</head>
+<body>
+<header th:replace="~{fragmenty :: naglowek('Bank Krwi — System Zarządzania', 'magazyn')}"></header>
+
+<main>
+    <div th:replace="~{fragmenty :: komunikaty}"></div>
+
+    <h2>Magazyn jednostek krwi</h2>
+
+    <form method="get" th:action="@{/magazyn}">
+        <fieldset>
+            <legend>Wyszukiwanie, filtrowanie i sortowanie</legend>
+            <p>
+                <label for="fraza">Kod woreczka:</label>
+                <input type="text" id="fraza" name="fraza" th:value="${fraza}" placeholder="np. PL-2026">
+
+                &nbsp;
+                <label for="grupa">Grupa krwi:</label>
+                <select id="grupa" name="grupa">
+                    <option value="">Wszystkie</option>
+                    <option th:each="grupa : ${grupy}" th:value="${grupa}" th:text="${grupa.etykieta}"
+                            th:selected="${grupa == wybranaGrupa}"></option>
+                </select>
+
+                &nbsp;
+                <label for="status">Status:</label>
+                <select id="status" name="status">
+                    <option value="">Wszystkie</option>
+                    <option th:each="stan : ${statusy}" th:value="${stan}" th:text="${stan}"
+                            th:selected="${stan == wybranyStatus}"></option>
+                </select>
+            </p>
+            <p>
+                <label for="sortuj">Sortuj według:</label>
+                <select id="sortuj" name="sortuj">
+                    <option value="dataWaznosci" th:selected="${sortuj == 'dataWaznosci'}">Data ważności</option>
+                    <option value="dataPobrania" th:selected="${sortuj == 'dataPobrania'}">Data pobrania</option>
+                    <option value="grupaKrwi" th:selected="${sortuj == 'grupaKrwi'}">Grupa krwi</option>
+                    <option value="kodWoreczka" th:selected="${sortuj == 'kodWoreczka'}">Kod woreczka</option>
+                </select>
+
+                &nbsp;
+                <label for="kierunek">Kierunek:</label>
+                <select id="kierunek" name="kierunek">
+                    <option value="rosnaco" th:selected="${kierunek == 'rosnaco'}">Rosnąco</option>
+                    <option value="malejaco" th:selected="${kierunek == 'malejaco'}">Malejąco</option>
+                </select>
+
+                &nbsp;
+                <button type="submit">Zastosuj</button>
+                <a th:href="@{/magazyn}">Wyczyść filtry</a>
+            </p>
+        </fieldset>
+    </form>
+
+    <br>
+
+    <details sec:authorize="hasAnyRole('PRACOWNIK','ADMIN')">
+        <summary><strong>+ Dodaj nową jednostkę krwi ręcznie</strong></summary>
+        <br>
+        <form method="post" th:action="@{/magazyn/zapisz}">
+            <fieldset>
+                <legend>Nowa jednostka krwi</legend>
+                <p>
+                    <label for="kodWoreczka">Kod woreczka:</label>
+                    <input type="text" id="kodWoreczka" name="kodWoreczka" required placeholder="PL-2026-0099">
+                    &nbsp;
+                    <label for="nowaGrupa">Grupa krwi:</label>
+                    <select id="nowaGrupa" name="grupaKrwi" required>
+                        <option th:each="grupa : ${grupy}" th:value="${grupa}" th:text="${grupa.etykieta}"></option>
+                    </select>
+                </p>
+                <p>
+                    <label for="dataPobrania">Data pobrania:</label>
+                    <input type="date" id="dataPobrania" name="dataPobrania" required>
+                    &nbsp;
+                    <label for="dataWaznosci">Data ważności:</label>
+                    <input type="date" id="dataWaznosci" name="dataWaznosci" required>
+                </p>
+                <p>
+                    <button type="submit">Zapisz jednostkę</button>
+                </p>
+            </fieldset>
+        </form>
+    </details>
+
+    <br>
+
+    <table border="1" cellpadding="6" cellspacing="0" width="100%">
+        <thead>
+            <tr>
+                <th>Kod woreczka</th>
+                <th>Grupa krwi</th>
+                <th>Data pobrania</th>
+                <th>Data ważności</th>
+                <th>Status</th>
+                <th>Przypisane zapotrzebowanie</th>
+                <th sec:authorize="hasAnyRole('PRACOWNIK','ADMIN')">Akcje</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:if="${#lists.isEmpty(jednostki)}">
+                <td colspan="7" align="center"><em>Brak jednostek spełniających kryteria.</em></td>
+            </tr>
+            <tr th:each="jednostka : ${jednostki}">
+                <td><strong th:text="${jednostka.kodWoreczka}"></strong></td>
+                <td align="center" th:text="${jednostka.grupaKrwi.etykieta}"></td>
+                <td align="center" th:text="${jednostka.dataPobrania}"></td>
+                <td align="center" th:text="${jednostka.dataWaznosci}"></td>
+                <td align="center" th:text="${jednostka.status}"></td>
+                <td align="center"
+                    th:text="${jednostka.zapotrzebowanie == null} ? '—' : ('#' + ${jednostka.zapotrzebowanie.id} + ' (' + ${jednostka.zapotrzebowanie.szpital.nazwa} + ')')"></td>
+                <td align="center" sec:authorize="hasAnyRole('PRACOWNIK','ADMIN')">
+                    <a th:href="@{/magazyn/edytuj/{id}(id=${jednostka.id})}">Edytuj</a>
+                    <form th:action="@{/magazyn/usun/{id}(id=${jednostka.id})}" method="post">
+                        <button type="submit">Usuń</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

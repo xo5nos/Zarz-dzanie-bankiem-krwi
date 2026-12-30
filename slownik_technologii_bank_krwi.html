@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bank krwi: słownik technologii</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --tekst: #1d2026;
+            --linia: #dcdfe4;
+            --tlo: #f6f7f9;
+            --krew: #9b1230;
+            --krew-ciemna: #741026;
+            --krew-jasna: #fbe9ec;
+            --naglowki: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            background: #fff;
+            color: var(--tekst);
+            font: 16px/1.65 "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+        }
+
+        h1, h2, h3 { font-family: var(--naglowki); font-weight: 600; line-height: 1.2; text-wrap: balance; }
+        h1 { margin: 0 0 12px; font-size: clamp(1.9rem, 4.5vw, 2.9rem); }
+        h2 { margin: 72px 0 16px; color: var(--krew-ciemna); font-size: 1.75rem; scroll-margin-top: 24px; }
+        h3 { margin: 40px 0 12px; font-size: 1.2rem; }
+        p, ol { margin: 0 0 16px; max-width: 76ch; }
+        ol { padding-left: 24px; }
+        li { margin-bottom: 8px; }
+        main li::marker { color: var(--krew); font-weight: 700; }
+        a:focus-visible { outline: 3px solid var(--krew); outline-offset: 3px; border-radius: 2px; }
+
+        .naglowek { background: var(--krew-ciemna); color: #fff; }
+        .naglowek > div { max-width: 1280px; margin: 0 auto; padding: 48px 32px; }
+        .naglowek p { margin: 0; font-size: 1.08rem; }
+
+        .uklad {
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr);
+            gap: 56px;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 32px 96px;
+        }
+        .spis { position: sticky; top: 0; align-self: start; max-height: 100vh; padding: 56px 0 24px; overflow-y: auto; }
+        .spis ol { margin: 0; padding: 0; list-style: none; counter-reset: rozdzial; }
+        .spis li { margin: 0; counter-increment: rozdzial; }
+        .spis a {
+            display: grid;
+            grid-template-columns: 22px 1fr;
+            padding: 7px 10px;
+            border-radius: 6px;
+            color: var(--tekst);
+            font-size: 0.94rem;
+            line-height: 1.4;
+            text-decoration: none;
+        }
+        .spis a::before { content: counter(rozdzial); color: var(--krew); font-weight: 700; }
+        .spis a:hover { background: var(--krew-jasna); color: var(--krew-ciemna); }
+        main > h2:first-child { margin-top: 56px; }
+
+        .tabela { margin: 0 0 24px; border: 1px solid var(--linia); border-radius: 10px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.94rem; line-height: 1.55; }
+        th, td { padding: 11px 16px; border-bottom: 1px solid var(--linia); text-align: left; vertical-align: top; }
+        thead th { background: var(--tlo); font-weight: 600; white-space: nowrap; }
+        tbody td:first-child { font-weight: 600; }
+        tbody tr:last-child td { border-bottom: 0; }
+
+        code { padding: 2px 4px; border-radius: 4px; background: var(--tlo); font: 0.88em Consolas, Menlo, monospace; overflow-wrap: anywhere; }
+        td code { font-weight: 400; }
+        pre { margin: 0 0 24px; padding: 16px 18px; border: 1px solid var(--linia); border-left: 4px solid var(--krew); border-radius: 8px; background: var(--tlo); overflow-x: auto; line-height: 1.55; }
+        pre code { padding: 0; background: none; overflow-wrap: normal; }
+
+        .pojecia { margin: 0 0 24px; }
+        .pojecia > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 4px 32px; padding: 14px 0; border-top: 1px solid var(--linia); }
+        .pojecia dt { font-weight: 600; line-height: 1.5; }
+        .pojecia dd { margin: 0; max-width: 72ch; }
+
+        @media screen and (max-width: 1000px) {
+            .uklad { display: block; }
+            .spis { position: static; max-height: none; padding: 32px 0 0; }
+        }
+
+        @media screen and (max-width: 760px) {
+            .naglowek > div { padding: 36px 18px; }
+            .uklad { padding: 0 18px 64px; }
+            h2 { margin-top: 56px; font-size: 1.5rem; }
+            .pojecia > div { grid-template-columns: minmax(0, 1fr); }
+            th, td { padding: 10px 12px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+        }
+
+        @page { size: A4; margin: 15mm; }
+
+        @media print {
+            body { font-size: 10.5pt; }
+            .naglowek { background: none; color: #000; border-bottom: 3px solid var(--krew); }
+            .naglowek > div { padding: 0 0 16px; }
+            .uklad { display: block; padding: 0; }
+            .spis { position: static; max-height: none; padding: 16px 0 0; }
+            .spis ol { columns: 2; max-width: none; }
+            h2 { margin-top: 32px; }
+            h2, h3 { break-after: avoid; }
+            tr, pre, .pojecia > div { break-inside: avoid; }
+            thead th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="naglowek">
+    <div>
+        <h1>Słownik technologii</h1>
+        <p>Bank krwi: co czym jest i gdzie to znaleźć w kodzie.</p>
+    </div>
+</header>
+
+<div class="uklad">
+<nav class="spis" aria-label="Spis treści">
+    <ol>
+        <li><a href="#klikniecie">Co się dzieje po kliknięciu</a></li>
+        <li><a href="#technologie">Technologie</a></li>
+        <li><a href="#pojecia">Pojęcia</a></li>
+        <li><a href="#widoki">Widoki HTML</a></li>
+        <li><a href="#adnotacje">Adnotacje</a></li>
+        <li><a href="#szczegoly">Szczegóły na obronę</a></li>
+    </ol>
+</nav>
+
+<main>
+
+<h2 id="klikniecie">1. Co się dzieje po kliknięciu</h2>
+<p>Pracownik klika „Realizuj” przy zapotrzebowaniu nr 3. Każda technologia ma w tym swoje zadanie:</p>
+<ol>
+    <li><strong>Przeglądarka</strong> wysyła żądanie pod adres <code>/zapotrzebowania/zrealizuj/3</code>.</li>
+    <li><strong>Spring Security</strong> sprawdza, czy to zalogowany pracownik lub administrator. Jeśli nie, żądanie nie idzie dalej.</li>
+    <li><strong>Kontroler</strong> odczytuje z adresu numer 3 i wywołuje serwis.</li>
+    <li><strong>Serwis</strong> szuka pasujących woreczków, sprawdza, czy ich wystarczy, i zmienia statusy.</li>
+    <li><strong>Repozytorium</strong> odczytuje i zapisuje dane w bazie H2.</li>
+    <li><strong>Kontroler</strong> odsyła przeglądarkę z powrotem do listy i dołącza komunikat.</li>
+    <li><strong>Thymeleaf</strong> wstawia dane do pliku HTML i powstaje gotowa strona.</li>
+</ol>
+
+<h2 id="technologie">2. Technologie</h2>
+<div class="tabela">
+<table>
+    <thead>
+    <tr><th>Nazwa</th><th>Co robi</th><th>Gdzie u nas</th></tr>
+    </thead>
+    <tbody>
+    <tr><td>Maven</td><td>Pobiera biblioteki i kompiluje projekt. Lista bibliotek jest w jednym pliku.</td><td><code>pom.xml</code></td></tr>
+    <tr><td>Spring Boot</td><td>Uruchamia aplikację z gotowymi ustawieniami. Ma w środku serwer Tomcat, który działa na porcie 8080.</td><td><code>BankKrwiApplication</code></td></tr>
+    <tr><td>Spring MVC</td><td>Łączy adres strony z metodą w Javie.</td><td>folder <code>controller</code></td></tr>
+    <tr><td>Spring Data JPA</td><td>Daje gotowe metody do bazy, np. <code>save</code> i <code>findById</code>. Piszemy tylko interfejs.</td><td>folder <code>repository</code></td></tr>
+    <tr><td>Hibernate</td><td>Zamienia obiekty Javy na wiersze w tabelach i odwrotnie. Spring Data JPA używa go pod spodem.</td><td>klasy w folderze <code>model</code></td></tr>
+    <tr><td>H2</td><td>Mała baza danych w pamięci. Nie trzeba jej instalować, ale po restarcie zaczyna od nowa.</td><td><code>application.properties</code></td></tr>
+    <tr><td>Spring Security</td><td>Pilnuje logowania i tego, co komu wolno.</td><td><code>BezpieczenstwoConfig</code>, <code>LogowanieService</code></td></tr>
+    <tr><td>Thymeleaf</td><td>Wstawia dane z Javy do plików HTML.</td><td>folder <code>templates</code></td></tr>
+    </tbody>
+</table>
+</div>
+
+<h2 id="pojecia">3. Pojęcia</h2>
+
+<h3>Kod</h3>
+<dl class="pojecia">
+    <div>
+        <dt>Bean</dt>
+        <dd>Obiekt, który tworzy i przechowuje Spring, np. serwis albo repozytorium.</dd>
+    </div>
+    <div>
+        <dt>Dependency Injection</dt>
+        <dd>Klasa nie tworzy sama tego, czego potrzebuje. Wpisuje to w konstruktorze, a Spring podaje gotowy obiekt. Przykład jest pod tą listą.</dd>
+    </div>
+    <div>
+        <dt>DTO</dt>
+        <dd>Prosta klasa, która przenosi wynik na stronę i nie ma tabeli w bazie. <code>PozycjaRankinguDto</code> to jeden wiersz rankingu. Nasze DTO są zapisane jako <code>record</code>, więc Java sama dopisuje im konstruktor i metody odczytu.</dd>
+    </div>
+    <div>
+        <dt>Enum</dt>
+        <dd>Zamknięta lista wartości. <code>GrupaKrwi</code> ma ich osiem i nie da się wpisać dziewiątej.</dd>
+    </div>
+    <div>
+        <dt>Optional</dt>
+        <dd>Wynik, którego może nie być. <code>findByEmail</code> zwraca <code>Optional</code>, a <code>orElseThrow</code> zgłasza błąd, gdy nikogo nie znaleziono.</dd>
+    </div>
+</dl>
+
+<p>Dependency Injection w <code>JednostkaKrwiService</code>. Serwis nie tworzy repozytorium przez <code>new</code>, tylko dostaje je od Springa:</p>
+<pre><code>private final JednostkaKrwiRepository jednostkaKrwiRepository;
+
+public JednostkaKrwiService(JednostkaKrwiRepository jednostkaKrwiRepository) {
+    this.jednostkaKrwiRepository = jednostkaKrwiRepository;
+}</code></pre>
+
+<h3>Baza danych</h3>
+<dl class="pojecia">
+    <div>
+        <dt>Encja</dt>
+        <dd>Klasa, która odpowiada tabeli. Klasa <code>Donacja</code> to tabela <code>donacja</code>, a jeden obiekt to jeden wiersz.</dd>
+    </div>
+    <div>
+        <dt>Relacja</dt>
+        <dd>Połączenie dwóch tabel. Jeden dawca może mieć wiele donacji, więc w tabeli <code>donacja</code> jest kolumna <code>dawca_id</code>.</dd>
+    </div>
+    <div>
+        <dt>Zapytanie z nazwy metody</dt>
+        <dd>Spring czyta nazwę <code>findByKodWoreczka</code> i sam układa zapytanie: znajdź po kodzie woreczka.</dd>
+    </div>
+    <div>
+        <dt>JPQL</dt>
+        <dd>Język podobny do SQL, ale używa nazw klas i pól z Javy. Piszemy go w <code>@Query</code>, gdy sama nazwa metody nie wystarczy, np. w rankingu dawców.</dd>
+    </div>
+    <div>
+        <dt>Transakcja</dt>
+        <dd>Zasada „wszystko albo nic”. Jeśli przy wydawaniu krwi coś się nie uda, baza cofa także wcześniejsze zmiany.</dd>
+    </div>
+</dl>
+
+<h3>Logowanie i bezpieczeństwo</h3>
+<dl class="pojecia">
+    <div>
+        <dt>Uwierzytelnianie</dt>
+        <dd>Sprawdzenie, kim jesteś: e-mail i hasło.</dd>
+    </div>
+    <div>
+        <dt>Autoryzacja</dt>
+        <dd>Sprawdzenie, co ci wolno. Zależy od roli: administrator, pracownik, szpital albo dawca.</dd>
+    </div>
+    <div>
+        <dt>BCrypt</dt>
+        <dd>Zamienia hasło na skrót, którego nie da się odwrócić. W bazie jest tylko skrót.</dd>
+    </div>
+    <div>
+        <dt>Sesja</dt>
+        <dd>Dzięki niej serwer pamięta, że jesteś zalogowany. Przeglądarka przechowuje jej numer w ciasteczku <code>JSESSIONID</code>.</dd>
+    </div>
+    <div>
+        <dt>CSRF</dt>
+        <dd>Atak, w którym obca strona wysyła formularz w twoim imieniu. Chroni przed nim ukryty token, który Thymeleaf dodaje do formularzy.</dd>
+    </div>
+    <div>
+        <dt>SQL Injection</dt>
+        <dd>Atak przez wpisanie kodu SQL, np. w wyszukiwarkę. U nas nie zadziała, bo wpisany tekst trafia do zapytania jako parametr <code>:fraza</code>, a nie jako jego część.</dd>
+    </div>
+</dl>
+
+<h3>Strony</h3>
+<dl class="pojecia">
+    <div>
+        <dt>Model</dt>
+        <dd>Dane, które kontroler przekazuje do strony, np. lista woreczków pod nazwą <code>jednostki</code>.</dd>
+    </div>
+    <div>
+        <dt>Przekierowanie po zapisie</dt>
+        <dd>Po wysłaniu formularza wracasz na listę. Dzięki temu odświeżenie strony nie wyśle go drugi raz.</dd>
+    </div>
+    <div>
+        <dt>Komunikat jednorazowy</dt>
+        <dd>Tekst, który przetrwa przekierowanie, pokaże się raz i znika. Dodaje go <code>addFlashAttribute</code>.</dd>
+    </div>
+</dl>
+
+<h2 id="widoki">4. Widoki HTML</h2>
+<p>Atrybuty <code>th:</code> i <code>sec:</code> działają na serwerze. Do przeglądarki trafia już zwykły HTML.</p>
+<div class="tabela">
+<table>
+    <thead>
+    <tr><th>Atrybut</th><th>Co robi</th><th>Przykład z projektu</th></tr>
+    </thead>
+    <tbody>
+    <tr><td><code>th:text</code></td><td>Wstawia tekst.</td><td><code>th:text="${jednostka.kodWoreczka}"</code></td></tr>
+    <tr><td><code>th:each</code></td><td>Powtarza element dla każdej pozycji z listy.</td><td><code>th:each="jednostka : ${jednostki}"</code></td></tr>
+    <tr><td><code>th:if</code>, <code>th:unless</code></td><td>Pokazuje element, gdy warunek jest spełniony albo gdy nie jest.</td><td><code>th:if="${zapotrzebowanie.otwarte}"</code></td></tr>
+    <tr><td><code>th:href</code>, <code>th:action</code></td><td>Tworzy adres linku lub formularza.</td><td><code>th:href="@{/magazyn}"</code></td></tr>
+    <tr><td><code>th:object</code>, <code>th:field</code></td><td>Łączy formularz z obiektem i wypełnia pola jego danymi.</td><td><code>th:field="*{kodWoreczka}"</code></td></tr>
+    <tr><td><code>th:replace</code></td><td>Wstawia wspólny fragment, np. menu.</td><td>fragmenty są w <code>fragmenty.html</code></td></tr>
+    <tr><td><code>sec:authorize</code></td><td>Pokazuje element tylko wybranym rolom.</td><td><code>sec:authorize="hasRole('DAWCA')"</code></td></tr>
+    </tbody>
+</table>
+</div>
+
+<h2 id="adnotacje">5. Adnotacje</h2>
+<p>Adnotacja to znacznik z <code>@</code>, który mówi Springowi lub Hibernate, jak traktować klasę, metodę albo pole.</p>
+<div class="tabela">
+<table>
+    <thead>
+    <tr><th>Adnotacja</th><th>Co oznacza</th><th>Folder</th></tr>
+    </thead>
+    <tbody>
+    <tr><td><code>@SpringBootApplication</code></td><td>Tu startuje aplikacja.</td><td>główny</td></tr>
+    <tr><td><code>@Configuration</code>, <code>@Bean</code></td><td>Klasa z ustawieniami oraz metoda, której wynik Spring przechowa jako bean.</td><td><code>config</code></td></tr>
+    <tr><td><code>@Component</code></td><td>Zwykły bean. U nas to <code>DaneStartowe</code>.</td><td><code>config</code></td></tr>
+    <tr><td><code>@Controller</code></td><td>Klasa, która odbiera żądania i wybiera widok.</td><td><code>controller</code></td></tr>
+    <tr><td><code>@RequestMapping</code></td><td>Początek adresu wspólny dla całej klasy, np. <code>/magazyn</code>.</td><td><code>controller</code></td></tr>
+    <tr><td><code>@GetMapping</code>, <code>@PostMapping</code></td><td>Wyświetlenie strony oraz wysłanie formularza.</td><td><code>controller</code></td></tr>
+    <tr><td><code>@RequestParam</code></td><td>Wartość z formularza lub z adresu po znaku <code>?</code>.</td><td><code>controller</code></td></tr>
+    <tr><td><code>@PathVariable</code></td><td>Wartość ze środka adresu, np. 5 z <code>/magazyn/edytuj/5</code>.</td><td><code>controller</code></td></tr>
+    <tr><td><code>@ModelAttribute</code></td><td>Cały formularz zamieniony na jeden obiekt.</td><td><code>controller</code></td></tr>
+    <tr><td><code>@Service</code></td><td>Klasa z zasadami działania aplikacji.</td><td><code>service</code></td></tr>
+    <tr><td><code>@Transactional</code></td><td>Metoda działa w transakcji: wszystko albo nic.</td><td><code>service</code></td></tr>
+    <tr><td><code>@Query</code>, <code>@Param</code></td><td>Własne zapytanie i jego parametr.</td><td><code>repository</code></td></tr>
+    <tr><td><code>@Entity</code>, <code>@Table</code></td><td>Klasa jest tabelą o podanej nazwie.</td><td><code>model</code></td></tr>
+    <tr><td><code>@Id</code>, <code>@GeneratedValue</code></td><td>Klucz główny, który baza numeruje sama.</td><td><code>model</code></td></tr>
+    <tr><td><code>@Column</code></td><td>Zasady dla kolumny, np. wartość wymagana lub niepowtarzalna.</td><td><code>model</code></td></tr>
+    <tr><td><code>@Enumerated</code></td><td>Zapisuje nazwę z enuma, np. <code>DOSTEPNA</code>, a nie jej numer.</td><td><code>model</code></td></tr>
+    <tr><td><code>@ManyToOne</code>, <code>@OneToOne</code></td><td>Wiele do jednego (donacje i dawca) oraz jeden do jednego (woreczek i donacja).</td><td><code>model</code></td></tr>
+    <tr><td><code>@JoinColumn</code></td><td>Nazwa kolumny łączącej tabele, np. <code>dawca_id</code>.</td><td><code>model</code></td></tr>
+    <tr><td><code>@Override</code></td><td>Metoda wymagana przez interfejs. To zwykła Java, nie Spring.</td><td><code>config</code>, <code>service</code></td></tr>
+    </tbody>
+</table>
+</div>
+
+<h2 id="szczegoly">6. Szczegóły na obronę</h2>
+<dl class="pojecia">
+    <div>
+        <dt>Dlaczego konstruktor, a nie <code>@Autowired</code> na polu?</dt>
+        <dd>Pole może być <code>final</code>, więc nigdy nie będzie puste. Od razu widać też, czego klasa potrzebuje.</dd>
+    </div>
+    <div>
+        <dt>Co, jeśli ktoś wpisze w adresie złe pole sortowania?</dt>
+        <dd><code>JednostkaKrwiService</code> ma listę dozwolonych pól. Dla każdego innego sortuje po dacie ważności, więc nie ma błędu.</dd>
+    </div>
+    <div>
+        <dt>Jak sortujemy pilność?</dt>
+        <dd>Alfabetycznie <code>NORMALNA</code> byłaby przed <code>PILNA</code>. Dlatego zapytanie w <code>ZapotrzebowanieRepository</code> samo ustala kolejność przez <code>CASE</code>: krytyczna, pilna, normalna.</dd>
+    </div>
+    <div>
+        <dt>Skąd bierze się kod woreczka?</dt>
+        <dd>Przy donacji składa się z <code>PL</code>, roku i sześciu losowych znaków z <code>UUID</code>. Baza nie przyjmie dwóch takich samych kodów.</dd>
+    </div>
+    <div>
+        <dt>Gdzie sprawdzamy poprawność danych?</dt>
+        <dd>Przeglądarka pilnuje wymaganych pól (<code>required</code>, <code>min</code>). Najważniejsze zasady, np. 56 dni między donacjami, sprawdza serwis, bo formularz w przeglądarce da się obejść.</dd>
+    </div>
+</dl>
+<p>Więcej pytań i odpowiedzi jest w dokumentacji projektu, w rozdziale 7.</p>
+
+</main>
+</div>
+
+</body>
+</html>

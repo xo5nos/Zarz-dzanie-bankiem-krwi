@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Bank Krwi — Edycja jednostki</title>
+</head>
+<body>
+<header>
+    <h1>Edycja jednostki krwi</h1>
+    <nav>
+        <a th:href="@{/magazyn}">&larr; Powrót do magazynu</a>
+    </nav>
+    <hr>
+</header>
+
+<main>
+    <form th:action="@{/magazyn/zapisz}" th:object="${jednostka}" method="post">
+        <fieldset>
+            <legend>Dane jednostki</legend>
+            <input type="hidden" th:field="*{id}">
+            <input type="hidden" th:field="*{donacja}">
+            <input type="hidden" th:field="*{zapotrzebowanie}">
+
+            <p>
+                <label for="kodWoreczka">Kod woreczka:</label><br>
+                <input type="text" id="kodWoreczka" th:field="*{kodWoreczka}" required>
+            </p>
+            <p>
+                <label for="grupaKrwi">Grupa krwi:</label><br>
+                <select id="grupaKrwi" th:field="*{grupaKrwi}" required>
+                    <option th:each="grupa : ${grupy}" th:value="${grupa}" th:text="${grupa.etykieta}"></option>
+                </select>
+            </p>
+            <p>
+                <label for="dataPobrania">Data pobrania:</label><br>
+                <input type="date" id="dataPobrania" th:field="*{dataPobrania}" required>
+            </p>
+            <p>
+                <label for="dataWaznosci">Data ważności:</label><br>
+                <input type="date" id="dataWaznosci" th:field="*{dataWaznosci}" required>
+            </p>
+            <p>
+                <label for="status">Status:</label><br>
+                <select id="status" th:field="*{status}" required>
+                    <option th:each="stan : ${statusy}" th:value="${stan}" th:text="${stan}"></option>
+                </select>
+            </p>
+            <p>
+                <button type="submit">Zapisz zmiany</button>
+                <a th:href="@{/magazyn}">Anuluj</a>
+            </p>
+        </fieldset>
+    </form>
+</main>
+</body>
+</html>

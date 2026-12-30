@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bank krwi: dokumentacja projektu</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --tekst: #1d2026;
+            --szary: #5a616b;
+            --linia: #dcdfe4;
+            --tlo: #f6f7f9;
+            --krew: #9b1230;
+            --krew-ciemna: #741026;
+            --krew-jasna: #fbe9ec;
+            --jest: #17663a;
+            --jest-tlo: #e4f3ea;
+            --czesc: #7a4a00;
+            --czesc-tlo: #fdf0d8;
+            --naglowki: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            background: #fff;
+            color: var(--tekst);
+            font: 16px/1.65 "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+        }
+
+        h1, h2, h3 { font-family: var(--naglowki); font-weight: 600; line-height: 1.2; text-wrap: balance; }
+        h1 { margin: 0 0 16px; font-size: clamp(1.9rem, 4.5vw, 2.9rem); }
+        h2 { margin: 72px 0 16px; color: var(--krew-ciemna); font-size: 1.75rem; scroll-margin-top: 24px; }
+        h3 { margin: 40px 0 10px; font-size: 1.2rem; }
+        p, ul, ol { margin: 0 0 16px; }
+        ul, ol { padding-left: 24px; }
+        li { margin-bottom: 6px; }
+        main > ol > li::marker { color: var(--krew); font-weight: 700; }
+        main > ul > li::marker { color: var(--krew); }
+        main > p, main > ul, main > ol { max-width: 76ch; }
+        a { color: var(--krew); text-underline-offset: 3px; }
+        a:focus-visible { outline: 3px solid var(--krew); outline-offset: 3px; border-radius: 2px; }
+
+        .naglowek { background: var(--krew-ciemna); color: #fff; }
+        .naglowek > div {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 32px 64px;
+            align-items: center;
+            max-width: 1480px;
+            margin: 0 auto;
+            padding: 56px 32px;
+        }
+        .naglowek p { max-width: 62ch; margin: 0; font-size: 1.08rem; }
+        .dane { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 28px 0 0; }
+        .dane dt { color: #f3c9d1; font-size: 0.85rem; }
+        .dane dd { margin: 0; font-weight: 600; }
+
+        .etykieta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 296px;
+            border-radius: 10px;
+            background: #fff;
+            color: #111;
+            font-family: var(--naglowki);
+            line-height: 1.25;
+            box-shadow: 0 14px 34px rgb(0 0 0 / 0.28);
+        }
+        .etykieta > div { padding: 12px 14px; border-bottom: 1px solid #111; }
+        .etykieta > div:nth-child(odd) { border-right: 1px solid #111; }
+        .etykieta > div:nth-last-child(-n + 2) { border-bottom: 0; }
+        .etykieta small { display: block; color: #555; font-size: 0.75rem; }
+        .etykieta .grupa { font-size: 2.1rem; font-weight: 700; line-height: 1.1; }
+        .kreski {
+            height: 34px;
+            margin-bottom: 5px;
+            background: repeating-linear-gradient(90deg, #111 0 2px, #fff 2px 3px, #111 3px 4px, #fff 4px 7px, #111 7px 10px, #fff 10px 12px, #111 12px 13px, #fff 13px 15px);
+        }
+
+        .uklad {
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr);
+            gap: 56px;
+            max-width: 1480px;
+            margin: 0 auto;
+            padding: 0 32px 96px;
+        }
+        .spis { position: sticky; top: 0; align-self: start; max-height: 100vh; padding: 56px 0 24px; overflow-y: auto; }
+        .spis ol { margin: 0; padding: 0; list-style: none; counter-reset: rozdzial; }
+        .spis li { margin: 0; counter-increment: rozdzial; }
+        .spis a {
+            display: grid;
+            grid-template-columns: 22px 1fr;
+            padding: 7px 10px;
+            border-radius: 6px;
+            color: var(--tekst);
+            font-size: 0.94rem;
+            line-height: 1.4;
+            text-decoration: none;
+        }
+        .spis a::before { content: counter(rozdzial); color: var(--krew); font-weight: 700; }
+        .spis a:hover { background: var(--krew-jasna); color: var(--krew-ciemna); }
+        main > h2:first-child { margin-top: 56px; }
+
+        .tabela { margin: 0 0 24px; border: 1px solid var(--linia); border-radius: 10px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.94rem; line-height: 1.55; }
+        th, td { padding: 11px 16px; border-bottom: 1px solid var(--linia); text-align: left; vertical-align: top; }
+        thead th { background: var(--tlo); font-weight: 600; white-space: nowrap; }
+        tbody td:first-child { font-weight: 600; }
+        tbody tr:last-child td { border-bottom: 0; }
+
+        code { padding: 2px 4px; border-radius: 4px; background: var(--tlo); font: 0.88em Consolas, Menlo, monospace; overflow-wrap: anywhere; }
+        td code { white-space: nowrap; font-weight: 400; }
+
+        .przeplyw { display: flex; gap: 34px; max-width: none; margin: 0 0 24px; padding: 0; list-style: none; }
+        .przeplyw li {
+            position: relative;
+            flex: 1 1 0;
+            min-width: 0;
+            margin: 0;
+            padding: 14px 10px;
+            border: 1px solid var(--linia);
+            border-top: 4px solid var(--krew);
+            border-radius: 8px;
+            text-align: center;
+        }
+        .przeplyw li + li::before { content: "\2192"; position: absolute; top: 50%; left: -34px; width: 33px; transform: translateY(-50%); color: var(--krew); font-size: 1.3rem; }
+        .przeplyw strong { display: block; font-family: var(--naglowki); font-size: 1.05rem; }
+        .przeplyw span { color: var(--szary); font-size: 0.82rem; overflow-wrap: anywhere; }
+
+        .stan { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 0.86rem; font-weight: 600; white-space: nowrap; }
+        .jest { background: var(--jest-tlo); color: var(--jest); }
+        .czesc { background: var(--czesc-tlo); color: var(--czesc); }
+        .brak { background: var(--krew-jasna); color: var(--krew); }
+
+        figure { margin: 0 0 40px; padding: 14px; border: 1px solid var(--linia); border-radius: 10px; }
+        figure a { cursor: zoom-in; }
+        figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+        figcaption { margin-top: 14px; color: var(--szary); font-size: 0.9rem; text-align: center; }
+
+        .pytania { margin: 0; }
+        .pytania > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px 40px; padding: 18px 0; border-top: 1px solid var(--linia); }
+        .pytania dt { font-weight: 600; line-height: 1.45; }
+        .pytania dd { margin: 0; }
+
+        @media screen and (max-width: 1000px) {
+            .uklad { display: block; }
+            .spis { position: static; max-height: none; padding: 32px 0 0; }
+            .spis ol { columns: 2; column-gap: 24px; }
+            .spis li { break-inside: avoid; }
+        }
+
+        @media screen and (max-width: 760px) {
+            .naglowek > div { grid-template-columns: minmax(0, 1fr); padding: 36px 18px; }
+            .etykieta { width: 100%; max-width: 296px; }
+            .uklad { padding: 0 18px 64px; }
+            .spis ol { columns: 1; }
+            h2 { margin-top: 56px; font-size: 1.5rem; }
+            figure { padding: 10px; }
+            .pytania > div { grid-template-columns: minmax(0, 1fr); }
+            .przeplyw { flex-direction: column; gap: 30px; }
+            .przeplyw li + li::before { content: "\2193"; top: -30px; left: 0; width: 100%; transform: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+        }
+
+        @page { size: A4; margin: 15mm; }
+
+        @media print {
+            body { font-size: 10.5pt; }
+            .naglowek { background: none; color: #000; border-bottom: 3px solid var(--krew); }
+            .naglowek > div { padding: 0 0 20px; }
+            .dane dt { color: var(--szary); }
+            .naglowek > div { gap: 24px; }
+            .etykieta { width: 250px; border: 1px solid #111; box-shadow: none; }
+            .przeplyw { gap: 20px; }
+            .przeplyw li { padding: 10px 4px; }
+            .przeplyw li + li::before { left: -21px; width: 20px; font-size: 1rem; }
+            .przeplyw span { font-size: 0.72rem; }
+            .uklad { display: block; padding: 0; }
+            .spis { position: static; max-height: none; padding: 16px 0 0; }
+            .spis ol { columns: 2; }
+            main > p, main > ul, main > ol { max-width: none; }
+            h2 { margin-top: 32px; }
+            h2, h3 { break-after: avoid; }
+            tr, figure, .pytania > div, .przeplyw { break-inside: avoid; }
+            figure img { max-height: 22cm; }
+            thead th, .stan, .kreski { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+<header class="naglowek">
+    <div>
+        <div>
+            <h1>System zarządzania bankiem krwi</h1>
+            <p>Aplikacja webowa do prowadzenia banku krwi. Pracownik rejestruje oddanie krwi, a system dodaje woreczek do magazynu. Szpital zamawia krew, a pracownik ją wydaje. Dawca sprawdza, ile krwi oddał i ile brakuje mu do kolejnej odznaki.</p>
+            <dl class="dane">
+                <div><dt>Projekt semestralny</dt><dd>Informatyka, rok 2, semestr 3</dd></div>
+                <div><dt>Aplikacja</dt><dd>Java 17, Spring Boot 3.3.5</dd></div>
+                <div><dt>Dane i logowanie</dt><dd>Spring Data JPA, H2, Spring Security</dd></div>
+                <div><dt>Widoki</dt><dd>Thymeleaf</dd></div>
+            </dl>
+        </div>
+        <div class="etykieta" role="img" aria-label="Przykładowy woreczek z aplikacji: grupa 0 Rh minus, kod PL-2026-D1AV, status DOSTEPNA, ważny 42 dni od pobrania">
+            <div><small>Grupa krwi</small><span class="grupa">0 Rh−</span></div>
+            <div><div class="kreski"></div>PL-2026-D1AV</div>
+            <div><small>Status</small>DOSTEPNA</div>
+            <div><small>Ważność</small>42 dni od pobrania</div>
+        </div>
+    </div>
+</header>
+
+<div class="uklad">
+<nav class="spis" aria-label="Spis treści">
+<ol>
+    <li><a href="#wymagania">Wymagania z treści zadania</a></li>
+    <li><a href="#uruchomienie">Uruchomienie i konta testowe</a></li>
+    <li><a href="#budowa">Budowa aplikacji</a></li>
+    <li><a href="#funkcje">Jak działają główne funkcje</a></li>
+    <li><a href="#diagramy">Diagramy</a></li>
+    <li><a href="#porownanie">Diagramy a aplikacja</a></li>
+    <li><a href="#pytania">Dlaczego tak? Pytania na obronę</a></li>
+    <li><a href="#podzial">Podział pracy</a></li>
+</ol>
+</nav>
+
+<main>
+
+<h2 id="wymagania">1. Wymagania z treści zadania</h2>
+<div class="tabela">
+<table>
+    <thead>
+        <tr><th>Wymaganie</th><th>Jak jest spełnione</th><th>Gdzie w kodzie</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Tworzenie, edycja, usuwanie i przeglądanie danych</td>
+            <td>Woreczki krwi mają wszystkie cztery operacje. Donacje można rejestrować i przeglądać. Zapotrzebowania można składać, przeglądać, realizować i odrzucać.</td>
+            <td><code>JednostkaKrwiController</code>, <code>DonacjaController</code>, <code>ZapotrzebowanieController</code></td>
+        </tr>
+        <tr>
+            <td>Przypisywanie zasobów do użytkowników</td>
+            <td>Donacja ma dawcę i pracownika, który ją zarejestrował. Zapotrzebowanie ma szpital. Wydany woreczek jest przypisany do zapotrzebowania.</td>
+            <td><code>Donacja</code>, <code>Zapotrzebowanie</code>, <code>JednostkaKrwi</code></td>
+        </tr>
+        <tr>
+            <td>Wyszukiwanie, filtrowanie i sortowanie</td>
+            <td>W magazynie: szukanie po fragmencie kodu woreczka, filtr grupy krwi i statusu, sortowanie rosnąco lub malejąco.</td>
+            <td><code>JednostkaKrwiService</code>, <code>JednostkaKrwiRepository</code></td>
+        </tr>
+        <tr>
+            <td>Przykładowe statystyki</td>
+            <td>Stan magazynu, ranking dawców, odsetek odrzuconej krwi, profil dawcy z odznaką.</td>
+            <td><code>StatystykiService</code>, <code>StatystykiController</code></td>
+        </tr>
+        <tr>
+            <td>Dependency injection</td>
+            <td>Wszystkie zależności są wstrzykiwane przez konstruktor.</td>
+            <td>serwisy, kontrolery, <code>DaneStartowe</code></td>
+        </tr>
+        <tr>
+            <td>Frontend (mile widziany)</td>
+            <td>Siedem widoków HTML renderowanych na serwerze. Wspólne menu i komunikaty są w jednym pliku <code>fragmenty.html</code>.</td>
+            <td><code>templates/*.html</code></td>
+        </tr>
+        <tr>
+            <td>Spring Security (mile widziane)</td>
+            <td>Logowanie, hasła zapisane jako skrót BCrypt, cztery role z różnymi uprawnieniami.</td>
+            <td><code>BezpieczenstwoConfig</code>, <code>LogowanieService</code></td>
+        </tr>
+    </tbody>
+</table>
+</div>
+
+
+<h2 id="uruchomienie">2. Uruchomienie i konta testowe</h2>
+<ol>
+    <li>Otwórz folder <code>bank-krwi</code> w IntelliJ IDEA jako projekt Maven (Java 17 lub nowsza).</li>
+    <li>Uruchom klasę <code>BankKrwiApplication</code>.</li>
+    <li>Wejdź na <code>http://localhost:8080</code> i zaloguj się na jedno z kont poniżej.</li>
+</ol>
+
+<div class="tabela">
+<table>
+    <thead>
+        <tr><th>Rola</th><th>Login</th><th>Hasło</th><th>Co może</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Administrator</td><td><code>admin@bank.pl</code></td><td><code>admin123</code></td>
+            <td>To samo co pracownik, a dodatkowo składa zapotrzebowania.</td>
+        </tr>
+        <tr>
+            <td>Pracownik</td><td><code>pracownik@bank.pl</code></td><td><code>staff123</code></td>
+            <td>Zarządza magazynem, rejestruje donacje, realizuje i odrzuca zapotrzebowania, ogląda statystyki i profile dawców.</td>
+        </tr>
+        <tr>
+            <td>Szpital</td><td><code>szpital@katowice.pl</code></td><td><code>szpital123</code></td>
+            <td>Składa zapotrzebowania i śledzi status własnych, ogląda magazyn, statystyki i profile dawców.</td>
+        </tr>
+        <tr>
+            <td>Dawca</td><td><code>dawca@mail.pl</code></td><td><code>dawca123</code></td>
+            <td>Ogląda magazyn oraz własny profil: ilość oddanej krwi, odznakę i losy swoich woreczków.</td>
+        </tr>
+    </tbody>
+</table>
+</div>
+
+<p>Baza działa w pamięci. Przy każdym starcie klasa <code>DaneStartowe</code> wypełnia ją od nowa przykładowymi danymi z ostatnich 6 lat, więc po restarcie wszystko wraca do początku. Podgląd bazy: <code>http://localhost:8080/h2-console</code>, JDBC URL <code>jdbc:h2:mem:bankkrwidb</code>, użytkownik <code>sa</code>, hasło puste.</p>
+
+<h3>Scenariusz pokazu</h3>
+<ol>
+    <li><strong>Pracownik, Magazyn krwi.</strong> Ustaw grupę 0 Rh- i status DOSTEPNA. Zostanie jeden woreczek.</li>
+    <li><strong>Pracownik, Zapotrzebowania.</strong> Kliknij „Realizuj” przy zamówieniu A Rh+ ze szpitala w Gliwicach. System odmówi, bo tej krwi nie ma w magazynie.</li>
+    <li><strong>Pracownik, Oddanie krwi.</strong> Wybierz Jana Nowaka. System odmówi, bo ostatnio oddał krew 38 dni temu. Potem wybierz Marię Wiśniewską. Donacja się zapisze, a w magazynie pojawi się nowy woreczek A Rh+.</li>
+    <li><strong>Pracownik, Zapotrzebowania.</strong> Kliknij „Realizuj” jeszcze raz przy tym samym zamówieniu. Tym razem się uda, a nowy woreczek dostanie status WYDANA.</li>
+    <li><strong>Szpital, Zapotrzebowania.</strong> Złóż nowe zapotrzebowanie. Pojawi się na liście ze statusem ZLOZONE.</li>
+    <li><strong>Dawca, Moje statystyki i medal.</strong> Jan Nowak ma 6300 ml, odznakę III stopnia i 53% drogi do kolejnej.</li>
+</ol>
+
+
+<h2 id="budowa">3. Budowa aplikacji</h2>
+<p>Każde kliknięcie przechodzi przez te same warstwy, a wynik wraca jako strona HTML. Na przykładzie magazynu:</p>
+<ol class="przeplyw">
+    <li><strong>Przeglądarka</strong><span>strona „Magazyn krwi”</span></li>
+    <li><strong>Kontroler</strong><span>JednostkaKrwi<wbr>Controller</span></li>
+    <li><strong>Serwis</strong><span>JednostkaKrwi<wbr>Service</span></li>
+    <li><strong>Repozytorium</strong><span>JednostkaKrwi<wbr>Repository</span></li>
+    <li><strong>Baza danych</strong><span>tabela jednostka_krwi</span></li>
+</ol>
+
+<div class="tabela">
+<table>
+    <thead>
+        <tr><th>Pakiet</th><th>Za co odpowiada</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><code>controller</code></td><td>Odbiera żądanie z przeglądarki, wywołuje serwis i wybiera widok. Proste listy pobiera wprost z repozytorium.</td></tr>
+        <tr><td><code>service</code></td><td>Zasady działania banku krwi: odstęp między donacjami, termin ważności, wydawanie krwi, odznaki.</td></tr>
+        <tr><td><code>repository</code></td><td>Zapytania do bazy.</td></tr>
+        <tr><td><code>model</code></td><td>Encje, czyli klasy odpowiadające tabelom, oraz enumy (statusy, grupy krwi, role).</td></tr>
+        <tr><td><code>dto</code></td><td>Gotowe wyniki statystyk dla widoku. Nie mają tabel w bazie.</td></tr>
+        <tr><td><code>config</code></td><td>Logowanie i uprawnienia, dane startowe.</td></tr>
+        <tr><td><code>templates</code></td><td>Widoki HTML (Thymeleaf). <code>fragmenty.html</code> zawiera części wspólne: menu, komunikaty i tabelę rankingu.</td></tr>
+    </tbody>
+</table>
+</div>
+
+<p>Nazwy klas, pól, tabel i statusów są po polsku i odpowiadają diagramowi ERD. Po angielsku zostały nazwy, których wymaga Spring, na przykład <code>save</code> i <code>findBy…</code>, oraz pakiety i końcówki klas, takie jak <code>Service</code> i <code>Repository</code>.</p>
+
+<h3>Tabele w bazie</h3>
+<div class="tabela">
+<table>
+    <thead>
+        <tr><th>Encja i tabela</th><th>Co przechowuje</th><th>Powiązania</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>Uzytkownik</code><br><code>uzytkownik</code></td>
+            <td>Konta wszystkich ról: e-mail, hasło, nazwa, rola. U dawcy także grupa krwi, płeć i data ostatniej donacji.</td>
+            <td>brak</td>
+        </tr>
+        <tr>
+            <td><code>Donacja</code><br><code>donacja</code></td>
+            <td>Jedno oddanie krwi: data, objętość, placówka, wynik badania.</td>
+            <td><code>dawca_id</code> → dawca<br><code>pracownik_id</code> → pracownik</td>
+        </tr>
+        <tr>
+            <td><code>JednostkaKrwi</code><br><code>jednostka_krwi</code></td>
+            <td>Woreczek krwi: kod, grupa, data pobrania, data ważności, status.</td>
+            <td><code>donacja_id</code> → donacja<br><code>zapotrzebowanie_id</code> → zapotrzebowanie</td>
+        </tr>
+        <tr>
+            <td><code>Zapotrzebowanie</code><br><code>zapotrzebowanie</code></td>
+            <td>Zapotrzebowanie: grupa, liczba jednostek, pilność, status, data złożenia.</td>
+            <td><code>szpital_id</code> → szpital</td>
+        </tr>
+    </tbody>
+</table>
+</div>
+
+
+<h2 id="funkcje">4. Jak działają główne funkcje</h2>
+
+<h3>Oddanie krwi (<code>DonacjaService</code>)</h3>
+<ol>
+    <li>Pracownik wybiera dawcę i podaje objętość, placówkę oraz wynik badania.</li>
+    <li>System sprawdza, czy od ostatniej donacji minęło co najmniej 56 dni. Jeśli nie, pokazuje błąd i nic nie zapisuje.</li>
+    <li>Zapisuje donację i datę ostatniego oddania krwi u dawcy.</li>
+    <li>Jeśli krew przeszła badanie, tworzy woreczek ze statusem DOSTEPNA i terminem ważności 42 dni. Jeśli nie przeszła, zostaje sama donacja oznaczona jako odrzucona.</li>
+</ol>
+
+<h3>Zapotrzebowanie szpitala (<code>ZapotrzebowanieService</code>)</h3>
+<ol>
+    <li>Szpital podaje grupę krwi, liczbę jednostek i pilność. Zapotrzebowanie dostaje status ZLOZONE.</li>
+    <li>Pracownik widzi kolejkę: najpierw najpilniejsze, a przy tej samej pilności najstarsze.</li>
+    <li>Po kliknięciu „Realizuj” system bierze dostępne, nieprzeterminowane woreczki tej grupy, zaczynając od najkrótszej daty ważności.</li>
+    <li>Jeśli krwi wystarczy, woreczki dostają status WYDANA, a zapotrzebowanie ZREALIZOWANE. Jeśli zabraknie, nic się nie zmienia, a pracownik widzi, ile jednostek jest dostępnych.</li>
+</ol>
+
+<h3>Magazyn (<code>JednostkaKrwiService</code>)</h3>
+<p>Kod woreczka, grupa krwi i status to filtry, które można łączyć. Puste są pomijane. Obsługuje je jedno zapytanie <code>szukaj</code>. Pracownik dodaje, edytuje i usuwa woreczki.</p>
+<p>Status nie zmienia się sam po upływie terminu ważności. Przeterminowany woreczek nie zostanie wydany, ale pracownik musi ręcznie zmienić mu status na PRZETERMINOWANA.</p>
+
+<h3>Statystyki (<code>StatystykiService</code>)</h3>
+<ul>
+    <li><strong>Magazyn:</strong> liczba dostępnych woreczków każdej grupy i liczba tych, które wygasną w ciągu 7 dni.</li>
+    <li><strong>Podsumowanie:</strong> łączna objętość zatwierdzonej krwi oraz liczba zapotrzebowań oczekujących i zrealizowanych.</li>
+    <li><strong>Ranking TOP 10 dawców:</strong> osobno za ostatnie 5 lat i za całą historię.</li>
+    <li><strong>Jakość krwi:</strong> stosunek odrzuconych do zatwierdzonych. Odrzucone to krew, która nie przeszła badania, i woreczki ze statusem ODRZUCONA.</li>
+    <li><strong>Profil dawcy:</strong> ilość oddanej krwi, odznaka, postęp do następnej oraz liczba woreczków wydanych, wyrzuconych i nadal leżących w magazynie.</li>
+</ul>
+
+<div class="tabela">
+<table>
+    <thead>
+        <tr><th>Odznaka</th><th>Kobiety</th><th>Mężczyźni</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Zasłużony Honorowy Dawca Krwi III stopnia</td><td>5 l</td><td>6 l</td></tr>
+        <tr><td>Zasłużony Honorowy Dawca Krwi II stopnia</td><td>10 l</td><td>12 l</td></tr>
+        <tr><td>Zasłużony Honorowy Dawca Krwi I stopnia</td><td>15 l</td><td>18 l</td></tr>
+        <tr><td>Honorowy Dawca Krwi – Zasłużony dla Zdrowia Narodu</td><td>20 l</td><td>20 l</td></tr>
+    </tbody>
+</table>
+</div>
+
+
+<h2 id="diagramy">5. Diagramy</h2>
+<p>Diagramy pokazują cały zaplanowany system. Aplikacja realizuje jego główną część, a różnice opisuje <a href="#porownanie">następny rozdział</a>. Kliknięcie diagramu otwiera go w pełnym rozmiarze.</p>
+
+<h3>Przypadki użycia</h3>
+<p>Kto i do czego używa systemu.</p>
+<figure>
+    <a href="diagramy/przypadki-uzycia.png"><img src="diagramy/przypadki-uzycia.png" width="1354" height="1009" alt="Diagram przypadków użycia: dawca, szpital, pielęgniarka, laborant i administrator oraz ich 18 przypadków użycia"></a>
+    <figcaption>Diagram przypadków użycia</figcaption>
+</figure>
+
+<h3>Oddanie krwi</h3>
+<p>Od rezerwacji wizyty, przez kwalifikację i pobranie, po badanie krwi i wyniki dla dawcy.</p>
+<figure>
+    <a href="diagramy/czynnosci-oddanie-krwi.png"><img src="diagramy/czynnosci-oddanie-krwi.png" width="1102" height="1242" alt="Diagram czynności oddania krwi z torami: dawca, system, pielęgniarka, laborant"></a>
+    <figcaption>Diagram czynności: oddanie krwi</figcaption>
+</figure>
+
+<h3>Realizacja zapotrzebowania</h3>
+<p>Od złożenia zapotrzebowania przez szpital do potwierdzenia odbioru krwi.</p>
+<figure>
+    <a href="diagramy/czynnosci-zapotrzebowanie.png"><img src="diagramy/czynnosci-zapotrzebowanie.png" width="842" height="902" alt="Diagram czynności realizacji zapotrzebowania z torami: szpital, system, pielęgniarka"></a>
+    <figcaption>Diagram czynności: realizacja zapotrzebowania</figcaption>
+</figure>
+
+<h3>Baza danych</h3>
+<p>Projekt pełnej bazy: dziewięć tabel i relacje między nimi.</p>
+<figure>
+    <a href="diagramy/erd.png"><img src="diagramy/erd.png" width="1922" height="992" alt="Diagram ERD: uzytkownik, dawca, pracownik, szpital, wizyta, placowka, jednostka_krwi, badanie, zapotrzebowanie"></a>
+    <figcaption>Diagram ERD</figcaption>
+</figure>
+
+
+<h2 id="porownanie">6. Diagramy a aplikacja</h2>
+<p>Z 18 przypadków użycia aplikacja realizuje w całości 7, częściowo 5, a 6 jest zaplanowanych.</p>
+
+<div class="tabela">
+<table>
+    <thead>
+        <tr><th>Przypadek użycia</th><th>Stan</th><th>Jak to wygląda w aplikacji</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Zaloguj się</td><td><span class="stan jest">Jest</span></td><td>Formularz logowania, wspólny dla wszystkich ról.</td></tr>
+        <tr><td>Zarejestruj pobranie krwi</td><td><span class="stan jest">Jest</span></td><td>Formularz w zakładce „Oddanie krwi”.</td></tr>
+        <tr><td>Przeglądaj zapasy krwi</td><td><span class="stan jest">Jest</span></td><td>Wyszukiwanie, filtrowanie i sortowanie. Magazyn widzą wszyscy zalogowani, nie tylko pracownicy.</td></tr>
+        <tr><td>Złóż zapotrzebowanie na krew</td><td><span class="stan jest">Jest</span></td><td>Formularz dla szpitala i administratora.</td></tr>
+        <tr><td>Śledź status zapotrzebowania</td><td><span class="stan jest">Jest</span></td><td>Szpital widzi listę własnych zapotrzebowań.</td></tr>
+        <tr><td>Zrealizuj zapotrzebowanie szpitala</td><td><span class="stan jest">Jest</span></td><td>Woreczki dobiera system, a pracownik zatwierdza.</td></tr>
+        <tr><td>Przeglądaj statystyki</td><td><span class="stan jest">Jest</span></td><td>Dostępne dla pracowników i szpitali.</td></tr>
+        <tr><td>Przeglądaj historię donacji i wyniki</td><td><span class="stan czesc">Częściowo</span></td><td>Dawca widzi podsumowanie, bez listy donacji i wyników badań.</td></tr>
+        <tr><td>Zakwalifikuj dawcę</td><td><span class="stan czesc">Częściowo</span></td><td>Sprawdzany jest tylko odstęp 56 dni, bez hemoglobiny, ciśnienia i wagi.</td></tr>
+        <tr><td>Wprowadź wyniki badań krwi</td><td><span class="stan czesc">Częściowo</span></td><td>Jedno pole „przeszła badanie” podczas rejestracji donacji.</td></tr>
+        <tr><td>Sprawdź dostępność krwi</td><td><span class="stan czesc">Częściowo</span></td><td>Dopiero przy realizacji, a nie przy składaniu zapotrzebowania.</td></tr>
+        <tr><td>Utylizuj przeterminowaną krew</td><td><span class="stan czesc">Częściowo</span></td><td>Pracownik ręcznie zmienia status lub usuwa woreczek.</td></tr>
+        <tr><td>Zarejestruj się</td><td><span class="stan brak">Zaplanowane</span></td><td>Konta tworzy <code>DaneStartowe</code>.</td></tr>
+        <tr><td>Umów wizytę na oddanie krwi</td><td><span class="stan brak">Zaplanowane</span></td><td>Donację od razu rejestruje pracownik.</td></tr>
+        <tr><td>Anuluj wizytę</td><td><span class="stan brak">Zaplanowane</span></td><td>Zależy od umawiania wizyt.</td></tr>
+        <tr><td>Zarządzaj danymi dawców</td><td><span class="stan brak">Zaplanowane</span></td><td></td></tr>
+        <tr><td>Zarządzaj kontami użytkowników</td><td><span class="stan brak">Zaplanowane</span></td><td></td></tr>
+        <tr><td>Zarządzaj placówkami</td><td><span class="stan brak">Zaplanowane</span></td><td>Placówka to pole tekstowe w donacji.</td></tr>
+    </tbody>
+</table>
+</div>
+
+<h3>Tabele z ERD i encje w kodzie</h3>
+<p>Dziewięć tabel z projektu zostało uproszczonych do czterech encji.</p>
+<div class="tabela">
+<table>
+    <thead>
+        <tr><th>W ERD</th><th>W kodzie</th><th>Różnica</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>uzytkownik</code>, <code>dawca</code>, <code>pracownik</code>, <code>szpital</code></td>
+            <td><code>Uzytkownik</code></td>
+            <td>Jedna encja z polem <code>rola</code>. Pielęgniarka i laborant to jedna rola <code>ROLE_PRACOWNIK</code>.</td>
+        </tr>
+        <tr>
+            <td><code>wizyta</code>, <code>badanie</code></td>
+            <td><code>Donacja</code></td>
+            <td>Bez terminu wizyty i pomiarów. Wynik badania to jedno pole tak/nie.</td>
+        </tr>
+        <tr>
+            <td><code>jednostka_krwi</code></td>
+            <td><code>JednostkaKrwi</code></td>
+            <td>Bez statusu <code>W_BADANIU</code>, bo woreczek powstaje dopiero po zaliczonym badaniu. Zamiast <code>ZUTYLIZOWANA</code> jest <code>PRZETERMINOWANA</code>, a dochodzi <code>ZAREZERWOWANA</code>.</td>
+        </tr>
+        <tr>
+            <td><code>zapotrzebowanie</code></td>
+            <td><code>Zapotrzebowanie</code></td>
+            <td>Bez daty realizacji. Dochodzi trzeci poziom pilności, <code>KRYTYCZNA</code>.</td>
+        </tr>
+        <tr>
+            <td><code>placowka</code></td>
+            <td>pole <code>placowka</code></td>
+            <td>Pole tekstowe w <code>Donacja</code>, a nie osobna encja.</td>
+        </tr>
+    </tbody>
+</table>
+</div>
+
+<h3>Przebieg procesów</h3>
+<ul>
+    <li><strong>Oddanie krwi:</strong> w aplikacji proces zaczyna się od rejestracji donacji przez pracownika, bez rezerwacji wizyty. Wynik badania podaje się w tym samym formularzu.</li>
+    <li><strong>Zapotrzebowanie:</strong> brak krwi nie odrzuca zapotrzebowania automatycznie. Czeka ono, aż pracownik je zrealizuje lub odrzuci. Szpital nie potwierdza odbioru, więc status ZREALIZOWANE pojawia się od razu po wydaniu krwi.</li>
+</ul>
+
+
+<h2 id="pytania">7. Dlaczego tak? Pytania na obronę</h2>
+<dl class="pytania">
+    <div>
+        <dt>Gdzie jest dependency injection i po co?</dt>
+        <dd>Na przykład <code>DonacjaService</code> dostaje trzy repozytoria w konstruktorze i nie tworzy ich przez <code>new</code>. Robi to Spring przy starcie. Dzięki temu klasy są od siebie mniej zależne, a do testów można podać zastępcze obiekty.</dd>
+    </div>
+
+    <div>
+        <dt>Po co <code>@Transactional</code>?</dt>
+        <dd>Wydanie krwi zmienia kilka woreczków i zapotrzebowanie. Transakcja pilnuje, żeby zapisało się wszystko albo nic. Bez niej błąd w połowie zostawiłby wydane woreczki przy otwartym zapotrzebowaniu.</dd>
+    </div>
+
+    <div>
+        <dt>Dlaczego najpierw wychodzi krew z najkrótszą datą ważności?</dt>
+        <dd>Żeby jak najmniej się zmarnowało. W aplikacji nazywa się to FIFO, choć ściślej jest to FEFO: pierwsze wychodzi to, co pierwsze traci ważność.</dd>
+    </div>
+
+    <div>
+        <dt>Co, jeśli dwóch pracowników naraz wyda ten sam woreczek?</dt>
+        <dd>Sama transakcja przed tym nie chroni i obie operacje mogą się udać. Rozwiązaniem jest pole <code>@Version</code> w <code>JednostkaKrwi</code>: drugi zapis skończy się wtedy błędem, a nie podwójnym wydaniem.</dd>
+    </div>
+
+    <div>
+        <dt>Po co DTO?</dt>
+        <dd>Wiersz rankingu to nazwisko, suma mililitrów i liczba donacji. Takiej tabeli nie ma w bazie, więc wynik zapytania trafia do prostego rekordu <code>PozycjaRankinguDto</code>, który wyświetla widok.</dd>
+    </div>
+
+    <div>
+        <dt>Dlaczego ranking liczy baza, a nie pętla w Javie?</dt>
+        <dd>Baza sumuje i zwraca tylko 10 gotowych wierszy. Pętla wymagałaby wczytania wszystkich donacji do pamięci.</dd>
+    </div>
+
+    <div>
+        <dt>Jak zabezpieczony jest dostęp?</dt>
+        <dd>W bazie jest tylko skrót hasła (BCrypt). Uprawnienia sprawdza serwer w <code>BezpieczenstwoConfig</code>, a widok dodatkowo ukrywa niedostępne przyciski. Samo ukrycie nie wystarczy, bo żądanie można wysłać z pominięciem strony.</dd>
+    </div>
+
+    <div>
+        <dt>Dlaczego enumy są zapisane jako tekst?</dt>
+        <dd>Domyślnie zapisywany jest numer pozycji. Po zmianie kolejności w enumie stare dane oznaczałyby coś innego. Tekst jest na to odporny i czytelny w bazie.</dd>
+    </div>
+
+    <div>
+        <dt>Dlaczego Thymeleaf, a nie React?</dt>
+        <dd>Projekt dotyczy Spring Boota. Thymeleaf działa w tej samej aplikacji i współpracuje ze Spring Security, więc nie trzeba osobnego frontendu ani API.</dd>
+    </div>
+
+    <div>
+        <dt>Dlaczego baza H2?</dt>
+        <dd>Projekt działa na każdym komputerze bez instalowania serwera bazy. Przejście na PostgreSQL wymaga dodania sterownika w <code>pom.xml</code> i zmiany danych połączenia w <code>application.properties</code>.</dd>
+    </div>
+</dl>
+
+
+<h2 id="podzial">8. Podział pracy</h2>
+<div class="tabela">
+<table>
+    <thead>
+        <tr><th>Osoba</th><th>Zakres</th><th>Pakiety</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Osoba 1</td><td>Model danych, zapytania, dane startowe</td><td><code>model</code>, <code>repository</code>, <code>dto</code>, <code>DaneStartowe</code></td></tr>
+        <tr><td>Osoba 2</td><td>Logika i bezpieczeństwo</td><td><code>service</code>, <code>BezpieczenstwoConfig</code></td></tr>
+        <tr><td>Osoba 3</td><td>Kontrolery, widoki, prezentacja</td><td><code>controller</code>, <code>templates</code></td></tr>
+    </tbody>
+</table>
+</div>
+
+</main>
+</div>
+</body>
+</html>

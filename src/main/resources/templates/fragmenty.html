@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pl">
+<body>
+
+<header th:fragment="naglowek(tytul, aktywna)">
+    <h1 th:text="${tytul}"></h1>
+    <nav>
+        <a th:href="@{/magazyn}" th:style="${aktywna == 'magazyn'} ? 'font-weight: bold'">Magazyn krwi</a> |
+        <span sec:authorize="hasAnyRole('PRACOWNIK','ADMIN')">
+            <a th:href="@{/donacje}" th:style="${aktywna == 'donacje'} ? 'font-weight: bold'">Oddanie krwi (Donacje)</a> |
+        </span>
+        <a th:href="@{/zapotrzebowania}" th:style="${aktywna == 'zapotrzebowania'} ? 'font-weight: bold'">Zapotrzebowania</a> |
+        <span sec:authorize="hasAnyRole('PRACOWNIK','ADMIN','SZPITAL')">
+            <a th:href="@{/statystyki}" th:style="${aktywna == 'statystyki'} ? 'font-weight: bold'">Statystyki</a> |
+        </span>
+        <span sec:authorize="hasRole('DAWCA')">
+            <a th:href="@{/statystyki/moje}" th:style="${aktywna == 'statystyki'} ? 'font-weight: bold'">Moje statystyki i medal</a> |
+        </span>
+        <span>Zalogowano jako: <strong sec:authentication="name"></strong></span>
+    </nav>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Wyloguj się</button>
+    </form>
+    <hr>
+</header>
+
+<div th:fragment="komunikaty">
+    <fieldset th:if="${sukces}">
+        <legend>Informacja</legend>
+        <p><strong th:text="${sukces}"></strong></p>
+    </fieldset>
+    <fieldset th:if="${blad}">
+        <legend>Błąd operacji</legend>
+        <p><strong th:text="${blad}"></strong></p>
+    </fieldset>
+</div>
+
+<details open th:fragment="ranking(tytul, dawcy)">
+    <summary><strong th:text="${tytul}"></strong></summary>
+    <br>
+    <table border="1" cellpadding="6" cellspacing="0" width="100%">
+        <thead>
+            <tr>
+                <th>Miejsce</th>
+                <th>Imię i nazwisko</th>
+                <th>Grupa krwi</th>
+                <th>Liczba donacji</th>
+                <th>Łączna objętość</th>
+                <th>Profil dawcy</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:if="${#lists.isEmpty(dawcy)}">
+                <td colspan="6" align="center"><em>Brak danych.</em></td>
+            </tr>
+            <tr th:each="pozycja, licznik : ${dawcy}">
+                <td align="center"><strong th:text="${licznik.count}"></strong></td>
+                <td th:text="${pozycja.nazwa}"></td>
+                <td align="center" th:text="${pozycja.grupaKrwi.etykieta}"></td>
+                <td align="center" th:text="${pozycja.liczbaDonacji}"></td>
+                <td align="right" th:text="${pozycja.sumaMl} + ' ml'"></td>
+                <td align="center">
+                    <a th:href="@{/statystyki/dawca/{id}(id=${pozycja.dawcaId})}">Zobacz statystyki</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+
+</body>
+</html>

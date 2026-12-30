@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Bank Krwi - Logowanie</title>
+</head>
+<body>
+<header>
+    <h1>System Zarządzania Bankiem Krwi</h1>
+    <hr>
+</header>
+
+<main>
+    <p th:if="${param.error}"><strong>Błąd:</strong> Nieprawidłowy adres e-mail lub hasło.</p>
+    <p th:if="${param.logout}"><em>Wylogowano pomyślnie.</em></p>
+
+    <form th:action="@{/login}" method="post">
+        <fieldset>
+            <legend>Logowanie do systemu</legend>
+            <p>
+                <label for="username">Adres e-mail:</label><br>
+                <input type="email" id="username" name="username" required autofocus>
+            </p>
+            <p>
+                <label for="password">Hasło:</label><br>
+                <input type="password" id="password" name="password" required>
+            </p>
+            <p>
+                <button type="submit">Zaloguj się</button>
+            </p>
+        </fieldset>
+    </form>
+
+    <br>
+
+    <details>
+        <summary><strong>Konta testowe (DaneStartowe)</strong></summary>
+        <br>
+        <table border="1" cellpadding="6" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Rola</th>
+                    <th>E-mail</th>
+                    <th>Hasło</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Administrator</td><td><code>admin@bank.pl</code></td><td><code>admin123</code></td></tr>
+                <tr><td>Pracownik banku</td><td><code>pracownik@bank.pl</code></td><td><code>staff123</code></td></tr>
+                <tr><td>Szpital</td><td><code>szpital@katowice.pl</code></td><td><code>szpital123</code></td></tr>
+                <tr><td>Dawca</td><td><code>dawca@mail.pl</code></td><td><code>dawca123</code></td></tr>
+            </tbody>
+        </table>
+    </details>
+</main>
+</body>
+</html>
